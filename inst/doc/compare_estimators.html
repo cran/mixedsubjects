@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="mixedsubjects" />
+
+<meta name="date" content="2026-06-26" />
+
+<title>Comparing Estimators Under Different Data-Generating Processes</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Comparing Estimators Under Different
+Data-Generating Processes</h1>
+<h4 class="author">mixedsubjects</h4>
+<h4 class="date">2026-06-26</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#overview" id="toc-overview">Overview</a></li>
+<li><a href="#simulation-engine" id="toc-simulation-engine">Simulation
+Engine</a></li>
+<li><a href="#scenario-1-poor-predictions-dim-wins" id="toc-scenario-1-poor-predictions-dim-wins">Scenario 1: Poor
+Predictions — DiM Wins</a></li>
+<li><a href="#scenario-2-negatively-correlated-predictions" id="toc-scenario-2-negatively-correlated-predictions">Scenario 2:
+Negatively Correlated Predictions</a></li>
+<li><a href="#scenario-3-heterogeneous-prediction-quality-double-tuned-wins" id="toc-scenario-3-heterogeneous-prediction-quality-double-tuned-wins">Scenario
+3: Heterogeneous Prediction Quality — Double-Tuned Wins</a></li>
+<li><a href="#scenario-4-high-common-mode-error" id="toc-scenario-4-high-common-mode-error">Scenario 4: High Common-Mode
+Error</a></li>
+<li><a href="#scenario-5-common-mode-error-heterogeneous-quality" id="toc-scenario-5-common-mode-error-heterogeneous-quality">Scenario 5:
+Common-Mode Error + Heterogeneous Quality</a></li>
+<li><a href="#scenario-6-near-perfect-predictions" id="toc-scenario-6-near-perfect-predictions">Scenario 6: Near-Perfect
+Predictions</a></li>
+<li><a href="#summary-table" id="toc-summary-table">Summary
+Table</a></li>
+</ul>
+</div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Install from github</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>devtools<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&#39;klintkanopka/mixedsubjects&#39;</span>)</span></code></pre></div>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Each of the seven estimators in the <code>mixedsubjects</code>
+package has a different variance formula, so each dominates under a
+different data-generating process. This document constructs targeted DGP
+scenarios, runs Monte Carlo simulations under each, and confirms which
+estimator achieves the smallest variance.</p>
+<p>The key quantities that drive the comparison:</p>
+<table>
+<colgroup>
+<col width="55%" />
+<col width="44%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Favors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\rho(Y, S)\)</span> — prediction
+quality</td>
+<td>All prediction-based estimators over DiM</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\rho_1 \neq \rho_0\)</span> —
+heterogeneous quality across arms</td>
+<td>D-T and D-T DiP over single-<span class="math inline">\(\lambda\)</span> estimators</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\(\text{Cov}(S^{(1)}, S^{(0)})\)</span> —
+common-mode prediction error</td>
+<td>DiP family over PPI/D-T family</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(m / n\)</span> — ratio of unlabeled to
+labeled</td>
+<td>Prediction-based estimators (larger <span class="math inline">\(m\)</span> helps more)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="simulation-engine" class="section level2">
+<h2>Simulation Engine</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co">#&#39; Run a Monte Carlo comparison of all seven estimators</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&#39;</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&#39; @param dgp_fn A function(seed) that returns a list with components</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&#39;   obs_df, unobs_df (data.frames), and true_tau (scalar).</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&#39; @param n_sims Number of Monte Carlo replications.</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&#39; @param n_folds Number of cross-fitting folds.</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&#39; @return A data.frame with columns: estimator, mean_est, bias, variance, mse.</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>run_comparison <span class="ot">&lt;-</span> <span class="cf">function</span>(dgp_fn, <span class="at">n_sims =</span> <span class="dv">2000</span>, <span class="at">n_folds =</span> <span class="dv">2</span>) {</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  estimator_names <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;dim&quot;</span>, <span class="st">&quot;greg&quot;</span>, <span class="st">&quot;ppi&quot;</span>, <span class="st">&quot;dt&quot;</span>, <span class="st">&quot;dip&quot;</span>, <span class="st">&quot;dip_pp&quot;</span>, <span class="st">&quot;dt_dip&quot;</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA_real_</span>, <span class="at">nrow =</span> n_sims, <span class="at">ncol =</span> <span class="fu">length</span>(estimator_names))</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="fu">colnames</span>(results) <span class="ot">&lt;-</span> estimator_names</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(n_sims)) {</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>    d <span class="ot">&lt;-</span> <span class="fu">dgp_fn</span>(<span class="at">seed =</span> i)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>    msd <span class="ot">&lt;-</span> <span class="fu">msd_data</span>(<span class="at">observed =</span> d<span class="sc">$</span>obs_df, <span class="at">unobserved =</span> d<span class="sc">$</span>unobs_df)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>    results[i, <span class="st">&quot;dim&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_dim</span>(msd)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>    results[i, <span class="st">&quot;greg&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_greg</span>(msd)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>    results[i, <span class="st">&quot;ppi&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_ppi</span>(msd, <span class="at">n_folds =</span> n_folds)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>    results[i, <span class="st">&quot;dt&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_dt</span>(msd, <span class="at">n_folds =</span> n_folds)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>    results[i, <span class="st">&quot;dip&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_dip</span>(msd)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>    results[i, <span class="st">&quot;dip_pp&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_dip_pp</span>(msd, <span class="at">n_folds =</span> n_folds)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>    results[i, <span class="st">&quot;dt_dip&quot;</span>] <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">msd_dt_dip</span>(msd, <span class="at">n_folds =</span> n_folds)<span class="sc">$</span>estimate, <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>  }</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fu">dgp_fn</span>(<span class="at">seed =</span> <span class="dv">1</span>)<span class="sc">$</span>true_tau</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>    <span class="at">estimator =</span> estimator_names,</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>    <span class="at">mean_est  =</span> <span class="fu">colMeans</span>(results, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a>    <span class="at">bias      =</span> <span class="fu">colMeans</span>(results, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">-</span> true_tau,</span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a>    <span class="at">variance  =</span> <span class="fu">apply</span>(results, <span class="dv">2</span>, var, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a>    <span class="at">mse       =</span> <span class="fu">apply</span>(results, <span class="dv">2</span>, <span class="cf">function</span>(x) <span class="fu">mean</span>((x <span class="sc">-</span> true_tau)<span class="sc">^</span><span class="dv">2</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-35"><a href="#cb2-35" tabindex="-1"></a>  )</span>
+<span id="cb2-36"><a href="#cb2-36" tabindex="-1"></a>}</span>
+<span id="cb2-37"><a href="#cb2-37" tabindex="-1"></a></span>
+<span id="cb2-38"><a href="#cb2-38" tabindex="-1"></a><span class="co">#&#39; Pretty-print a comparison table, highlighting the minimum-variance estimator</span></span>
+<span id="cb2-39"><a href="#cb2-39" tabindex="-1"></a>print_comparison <span class="ot">&lt;-</span> <span class="cf">function</span>(comp, <span class="at">title =</span> <span class="st">&quot;&quot;</span>) {</span>
+<span id="cb2-40"><a href="#cb2-40" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nchar</span>(title) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">cat</span>(<span class="st">&quot;###&quot;</span>, title, <span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-41"><a href="#cb2-41" tabindex="-1"></a>  comp<span class="sc">$</span>variance <span class="ot">&lt;-</span> <span class="fu">round</span>(comp<span class="sc">$</span>variance, <span class="dv">6</span>)</span>
+<span id="cb2-42"><a href="#cb2-42" tabindex="-1"></a>  comp<span class="sc">$</span>bias <span class="ot">&lt;-</span> <span class="fu">round</span>(comp<span class="sc">$</span>bias, <span class="dv">4</span>)</span>
+<span id="cb2-43"><a href="#cb2-43" tabindex="-1"></a>  comp<span class="sc">$</span>mse <span class="ot">&lt;-</span> <span class="fu">round</span>(comp<span class="sc">$</span>mse, <span class="dv">6</span>)</span>
+<span id="cb2-44"><a href="#cb2-44" tabindex="-1"></a>  best <span class="ot">&lt;-</span> comp<span class="sc">$</span>estimator[<span class="fu">which.min</span>(comp<span class="sc">$</span>variance)]</span>
+<span id="cb2-45"><a href="#cb2-45" tabindex="-1"></a>  comp<span class="sc">$</span>best <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(comp<span class="sc">$</span>estimator <span class="sc">==</span> best, <span class="st">&quot; &lt;-- min&quot;</span>, <span class="st">&quot;&quot;</span>)</span>
+<span id="cb2-46"><a href="#cb2-46" tabindex="-1"></a>  <span class="fu">print</span>(comp[, <span class="fu">c</span>(<span class="st">&quot;estimator&quot;</span>, <span class="st">&quot;bias&quot;</span>, <span class="st">&quot;variance&quot;</span>, <span class="st">&quot;mse&quot;</span>, <span class="st">&quot;best&quot;</span>)], <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-47"><a href="#cb2-47" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">&quot;</span><span class="sc">\n</span><span class="st">Lowest variance:&quot;</span>, best, <span class="st">&quot;</span><span class="sc">\n\n</span><span class="st">&quot;</span>)</span>
+<span id="cb2-48"><a href="#cb2-48" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div id="scenario-1-poor-predictions-dim-wins" class="section level2">
+<h2>Scenario 1: Poor Predictions — DiM Wins</h2>
+<p>When predictions are essentially noise (<span class="math inline">\(\rho(Y,S) \approx 0\)</span>), incorporating them
+only adds variance. DiM ignores predictions entirely, so it should
+dominate.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>dgp_poor_predictions <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">200</span>; m <span class="ot">&lt;-</span> <span class="dv">400</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n) <span class="sc">+</span> true_tau <span class="sc">*</span> D_obs</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="co"># Predictions are pure noise — no correlation with Y</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="fl">0.1</span>, <span class="dv">1</span>)</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="fl">0.1</span>, <span class="dv">1</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>  )</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>comp1 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_poor_predictions)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp1, <span class="st">&quot;Scenario 1: Poor Predictions&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 1: Poor Predictions </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;  estimator    bias variance      mse     best</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;        dim -0.0013 0.019485 0.019477  &lt;-- min</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;       greg  0.0038 0.049866 0.049855         </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;        ppi -0.0015 0.019623 0.019616         </span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;         dt -0.0020 0.019715 0.019709         </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;        dip  0.0031 0.044152 0.044139         </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp -0.0018 0.019632 0.019626         </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip -0.0021 0.019799 0.019794         </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dim</span></span></code></pre></div>
+<p><strong>Why</strong>: All prediction-based estimators add <span class="math inline">\(\lambda^2 \text{Var}(S)/m\)</span> to the variance
+without any offsetting covariance reduction. The optimal <span class="math inline">\(\lambda\)</span> shrinks toward 0 for
+PPI++/D-T/DiP++/D-T DiP, making them roughly equal to DiM, while GREG
+and DiP (fixed <span class="math inline">\(\lambda = 1\)</span>) are
+strictly worse.</p>
+</div>
+<div id="scenario-2-negatively-correlated-predictions" class="section level2">
+<h2>Scenario 2: Negatively Correlated Predictions</h2>
+<p>When a covariate <span class="math inline">\(X\)</span> has
+<strong>opposite effects</strong> on <span class="math inline">\(Y(1)\)</span> and <span class="math inline">\(Y(0)\)</span> (e.g., <span class="math inline">\(Y(0) = \varepsilon + X\)</span>, <span class="math inline">\(Y(1) = \varepsilon&#39; - X + \tau\)</span>), the
+potential outcomes are negatively correlated, and so are the predictions
+<span class="math inline">\(S^{(1)}\)</span> and <span class="math inline">\(S^{(0)}\)</span>. This inflates <span class="math inline">\(\text{Var}(S^{(1)} - S^{(0)})\)</span> relative to
+the positive-correlation case, which <strong>reduces</strong> DiP’s
+advantage over PPI — but does not eliminate it, because DiP still
+benefits structurally from using all <span class="math inline">\(m\)</span> unobserved units rather than splitting
+by arm (<span class="math inline">\(m/2\)</span> each).</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>dgp_neg_corr_predictions <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">200</span>; m <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="co"># X has opposite effects on Y(1) vs Y(0), creating negative Cov(Y1, Y0)</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  X_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  Y0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> X_obs</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  Y1_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.3</span>) <span class="sc">-</span> <span class="fl">1.0</span> <span class="sc">*</span> X_obs <span class="sc">+</span> true_tau</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> D_obs <span class="sc">*</span> Y1_obs <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> D_obs) <span class="sc">*</span> Y0_obs</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>  <span class="co"># Good predictions of each potential outcome</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> <span class="fl">0.85</span> <span class="sc">*</span> Y1_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.2</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> <span class="fl">0.85</span> <span class="sc">*</span> Y0_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.2</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  X_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m)</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  Y0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fl">1.0</span> <span class="sc">*</span> X_unobs</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>  Y1_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.3</span>) <span class="sc">-</span> <span class="fl">1.0</span> <span class="sc">*</span> X_unobs <span class="sc">+</span> true_tau</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> <span class="fl">0.85</span> <span class="sc">*</span> Y1_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.2</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> <span class="fl">0.85</span> <span class="sc">*</span> Y0_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.2</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a>  )</span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>comp2 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_neg_corr_predictions)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp2, <span class="st">&quot;Scenario 2: Negatively Correlated Predictions&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 2: Negatively Correlated Predictions </span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  estimator   bias variance      mse     best</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt;        dim 0.0029 0.022178 0.022175         </span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt;       greg 0.0018 0.008204 0.008204         </span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt;        ppi 0.0019 0.007675 0.007674         </span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;         dt 0.0021 0.007698 0.007698         </span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;        dip 0.0013 0.007707 0.007705         </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp 0.0014 0.007297 0.007296         </span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip 0.0015 0.007296 0.007294  &lt;-- min</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dt_dip</span></span></code></pre></div>
+<p><strong>Why</strong>: With <span class="math inline">\(\text{Cov}(S^{(1)}, S^{(0)}) &lt; 0\)</span>,
+differencing inflates the unobserved variance: <span class="math inline">\(\text{Var}(S^{(1)} - S^{(0)}) =
+\text{Var}(S^{(1)}) + \text{Var}(S^{(0)}) - 2\text{Cov}(S^{(1)},
+S^{(0)}) &gt;
+\text{Var}(S^{(1)}) + \text{Var}(S^{(0)})\)</span>. However, DiP still
+outperforms PPI because its unobserved term divides by <span class="math inline">\(m\)</span> while PPI divides by <span class="math inline">\(m/2\)</span> per arm. In general, <span class="math inline">\(\frac{\text{Var}(S^{(1)} - S^{(0)})}{m} \leq
+\frac{\text{Var}(S^{(1)})}{m_1} +
+\frac{\text{Var}(S^{(0)})}{m_0}\)</span> always holds (by
+Cauchy–Schwarz), so the DiP family structurally dominates the PPI family
+in the unobserved variance component regardless of the sign of <span class="math inline">\(\text{Cov}(S^{(1)}, S^{(0)})\)</span>. Negative
+correlation merely <em>shrinks</em> DiP’s advantage relative to the
+positive-correlation case.</p>
+</div>
+<div id="scenario-3-heterogeneous-prediction-quality-double-tuned-wins" class="section level2">
+<h2>Scenario 3: Heterogeneous Prediction Quality — Double-Tuned
+Wins</h2>
+<p>When the LLM predicts much better in one arm than the other (<span class="math inline">\(\rho_1 \gg \rho_0\)</span>), double-tuned
+estimators (D-T, D-T DiP) that set arm-specific <span class="math inline">\(\lambda_1, \lambda_0\)</span> outperform their
+single-<span class="math inline">\(\lambda\)</span> counterparts (PPI++,
+DiP++). D-T DiP achieves the lowest variance by combining the
+double-tuning advantage with DiP’s structural advantage of using all
+<span class="math inline">\(m\)</span> unobserved units.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>dgp_heterogeneous_quality <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">200</span>; m <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  Y0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  Y1_obs <span class="ot">&lt;-</span> Y0_obs <span class="sc">+</span> true_tau</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> D_obs <span class="sc">*</span> Y1_obs <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> D_obs) <span class="sc">*</span> Y0_obs</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>  <span class="co"># Treatment arm: excellent predictions (rho ~ 0.85)</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a>  <span class="co"># Control arm: mediocre predictions (rho ~ 0.25)</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> Y0_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.9</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a>  Y0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m)</span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a>  Y1_unobs <span class="ot">&lt;-</span> Y0_unobs <span class="sc">+</span> true_tau</span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> Y0_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.9</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a>  )</span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>comp3 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_heterogeneous_quality)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp3, <span class="st">&quot;Scenario 3: Heterogeneous Quality Across Arms&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 3: Heterogeneous Quality Across Arms </span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;  estimator    bias variance      mse     best</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;        dim -0.0013 0.019485 0.019477         </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;       greg  0.0053 0.022326 0.022343         </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;        ppi  0.0022 0.015073 0.015070         </span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;         dt  0.0022 0.013479 0.013477         </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;        dip  0.0026 0.018447 0.018445         </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp  0.0008 0.014143 0.014137         </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip  0.0006 0.012240 0.012235  &lt;-- min</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dt_dip</span></span></code></pre></div>
+<p><strong>Why</strong>: A single <span class="math inline">\(\lambda\)</span> must compromise between the two
+arms: PPI++ and DiP++ cannot fully exploit the good treatment-arm
+predictions without also amplifying noise in the control arm.
+Double-tuned estimators (D-T, D-T DiP) set <span class="math inline">\(\lambda_1\)</span> high and <span class="math inline">\(\lambda_0\)</span> low, avoiding this trade-off.
+Within each tuning family, DiP-style estimators beat their PPI-style
+counterparts (D-T DiP &lt; D-T, DiP++ &lt; PPI++) because they use all
+<span class="math inline">\(m\)</span> unobserved units rather than
+splitting by arm.</p>
+</div>
+<div id="scenario-4-high-common-mode-error" class="section level2">
+<h2>Scenario 4: High Common-Mode Error</h2>
+<p>When predictions for <span class="math inline">\(S^{(1)}\)</span> and
+<span class="math inline">\(S^{(0)}\)</span> share a large common error
+component (e.g., the LLM has a stable unit-level bias that cancels in
+<span class="math inline">\(S^{(1)} - S^{(0)}\)</span>), the DiP family
+exploits <span class="math inline">\(\text{Cov}(S^{(1)}, S^{(0)}) &gt;
+0\)</span> to reduce the unobserved variance component.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>dgp_high_common_mode <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">200</span>; m <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>  Y0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>  Y1_obs <span class="ot">&lt;-</span> Y0_obs <span class="sc">+</span> true_tau</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> D_obs <span class="sc">*</span> Y1_obs <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> D_obs) <span class="sc">*</span> Y0_obs</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a>  <span class="co"># Common-mode prediction error (shared LLM bias per unit, not in Y)</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a>  common_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_obs <span class="sc">+</span> common_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y0_obs <span class="sc">+</span> common_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>  Y0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m)</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>  Y1_unobs <span class="ot">&lt;-</span> Y0_unobs <span class="sc">+</span> true_tau</span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>  common_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.8</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_unobs <span class="sc">+</span> common_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y0_unobs <span class="sc">+</span> common_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a>  )</span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>comp4 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_high_common_mode)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp4, <span class="st">&quot;Scenario 4: High Common-Mode Prediction Error&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 4: High Common-Mode Prediction Error </span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;  estimator    bias variance      mse     best</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt;        dim -0.0013 0.019485 0.019477         </span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt;       greg  0.0027 0.025099 0.025094         </span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt;        ppi  0.0010 0.012169 0.012164         </span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;         dt  0.0011 0.012251 0.012246         </span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;        dip  0.0013 0.013026 0.013021         </span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp  0.0007 0.008676 0.008672  &lt;-- min</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip  0.0005 0.008783 0.008779         </span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dip_pp</span></span></code></pre></div>
+<p><strong>Why</strong>: <span class="math inline">\(\text{Var}(S^{(1)})\)</span> and <span class="math inline">\(\text{Var}(S^{(0)})\)</span> are inflated by the
+common error, which hurts PPI++/D-T through the <span class="math inline">\(\lambda^2 \text{Var}(S)/m\)</span> term. But <span class="math inline">\(\text{Var}(S^{(1)} - S^{(0)})\)</span> cancels the
+common error, so the DiP unobserved term <span class="math inline">\(\lambda^2 \text{Var}(S^{(1)} - S^{(0)})/m\)</span>
+is much smaller.</p>
+</div>
+<div id="scenario-5-common-mode-error-heterogeneous-quality" class="section level2">
+<h2>Scenario 5: Common-Mode Error + Heterogeneous Quality</h2>
+<p>Combine the advantages of scenarios 3 and 4: predictions share
+common-mode error (favoring DiP) but quality differs across arms
+(favoring D-T). D-T DiP should beat both D-T and DiP++.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>dgp_common_mode_heterogeneous <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">200</span>; m <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  Y0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  Y1_obs <span class="ot">&lt;-</span> Y0_obs <span class="sc">+</span> true_tau</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> D_obs <span class="sc">*</span> Y1_obs <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> D_obs) <span class="sc">*</span> Y0_obs</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  common_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">1.2</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>  <span class="co"># Treatment arm: good signal; control arm: weak signal</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_obs <span class="sc">+</span> common_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> Y0_obs <span class="sc">+</span> common_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.5</span>)</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  Y0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m)</span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a>  Y1_unobs <span class="ot">&lt;-</span> Y0_unobs <span class="sc">+</span> true_tau</span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a>  common_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">1.2</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> <span class="fl">0.9</span> <span class="sc">*</span> Y1_unobs <span class="sc">+</span> common_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> <span class="fl">0.2</span> <span class="sc">*</span> Y0_unobs <span class="sc">+</span> common_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.5</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a>  )</span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>comp5 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_common_mode_heterogeneous)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp5, <span class="st">&quot;Scenario 5: Common-Mode Error + Heterogeneous Quality&quot;</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 5: Common-Mode Error + Heterogeneous Quality </span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;  estimator    bias variance      mse     best</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;        dim -0.0013 0.019485 0.019477         </span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;       greg  0.0030 0.054145 0.054127         </span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;        ppi  0.0000 0.017590 0.017581         </span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;         dt  0.0001 0.017206 0.017197         </span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;        dip  0.0007 0.039094 0.039075         </span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp -0.0004 0.016770 0.016762         </span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip  0.0000 0.016498 0.016490  &lt;-- min</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dt_dip</span></span></code></pre></div>
+<p><strong>Why</strong>: D-T DiP can set <span class="math inline">\(\lambda_1\)</span> large (good treatment
+predictions) and <span class="math inline">\(\lambda_0\)</span> small
+(noisy control predictions), while still exploiting the common-mode
+cancellation in <span class="math inline">\(\lambda_1 S^{(1)} -
+\lambda_0 S^{(0)}\)</span>.</p>
+</div>
+<div id="scenario-6-near-perfect-predictions" class="section level2">
+<h2>Scenario 6: Near-Perfect Predictions</h2>
+<p>When predictions are nearly unbiased and have very high correlation
+with <span class="math inline">\(Y\)</span> (<span class="math inline">\(\rho \approx 0.995\)</span>), the optimal <span class="math inline">\(\lambda^*\)</span> is close to 1. With small <span class="math inline">\(n\)</span> (few observations per cross-fitting
+fold), estimating <span class="math inline">\(\lambda\)</span> adds
+finite-sample noise. DiP with fixed <span class="math inline">\(\lambda
+= 1\)</span> dominates: it avoids the lambda-estimation cost while
+retaining the structural advantage of using all <span class="math inline">\(m\)</span> unobserved units.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>dgp_near_perfect <span class="ot">&lt;-</span> <span class="cf">function</span>(seed) {</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  true_tau <span class="ot">&lt;-</span> <span class="fl">0.5</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="dv">100</span>; m <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  D_obs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  Y0_obs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  Y1_obs <span class="ot">&lt;-</span> Y0_obs <span class="sc">+</span> true_tau</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  Y <span class="ot">&lt;-</span> D_obs <span class="sc">*</span> Y1_obs <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> D_obs) <span class="sc">*</span> Y0_obs</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="co"># Near-perfect predictions: rho = 1/sqrt(1 + 0.01) ~ 0.995</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  S1_obs <span class="ot">&lt;-</span> Y1_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  S0_obs <span class="ot">&lt;-</span> Y0_obs <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>  D_unobs <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="at">each =</span> m <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>  Y0_unobs <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(m)</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>  Y1_unobs <span class="ot">&lt;-</span> Y0_unobs <span class="sc">+</span> true_tau</span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>  S1_unobs <span class="ot">&lt;-</span> Y1_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>  S0_unobs <span class="ot">&lt;-</span> Y0_unobs <span class="sc">+</span> <span class="fu">rnorm</span>(m, <span class="dv">0</span>, <span class="fl">0.1</span>)</span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>    <span class="at">obs_df =</span> <span class="fu">data.frame</span>(<span class="at">Y =</span> Y, <span class="at">D =</span> D_obs, <span class="at">S0 =</span> S0_obs, <span class="at">S1 =</span> S1_obs),</span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a>    <span class="at">unobs_df =</span> <span class="fu">data.frame</span>(<span class="at">D =</span> D_unobs, <span class="at">S0 =</span> S0_unobs, <span class="at">S1 =</span> S1_unobs),</span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a>    <span class="at">true_tau =</span> true_tau</span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a>  )</span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>comp6 <span class="ot">&lt;-</span> <span class="fu">run_comparison</span>(dgp_near_perfect)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">print_comparison</span>(comp6, <span class="st">&quot;Scenario 6: Near-Perfect Predictions&quot;</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; </span><span class="al">###</span><span class="co"> Scenario 6: Near-Perfect Predictions </span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt;  estimator   bias variance      mse     best</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;        dim  4e-03 0.041698 0.041693         </span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;       greg  0e+00 0.008294 0.008290         </span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt;        ppi  4e-04 0.007093 0.007090         </span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;         dt  4e-04 0.007131 0.007127         </span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;        dip -6e-04 0.000446 0.000446  &lt;-- min</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;     dip_pp -4e-04 0.000454 0.000454         </span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt;     dt_dip -6e-04 0.000462 0.000462         </span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; Lowest variance: dip</span></span></code></pre></div>
+<p><strong>Why</strong>: When <span class="math inline">\(\lambda^*
+\approx 1\)</span>, estimating <span class="math inline">\(\lambda\)</span> via cross-fitting (with only
+<span class="math inline">\(n/2\)</span> observations per fold) adds
+finite-sample variance without meaningful bias reduction. DiP with fixed
+<span class="math inline">\(\lambda = 1\)</span> beats DiP++ and D-T DiP
+by avoiding this estimation cost. Meanwhile, DiP dominates all PPI-style
+estimators (GREG, PPI++, D-T) by a large margin thanks to the structural
+advantage of using all <span class="math inline">\(m\)</span> unobserved
+units rather than splitting by arm.</p>
+</div>
+<div id="summary-table" class="section level2">
+<h2>Summary Table</h2>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="st">&quot;1: Poor predictions&quot;</span>        <span class="ot">=</span> comp1,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="st">&quot;2: Neg corr predictions&quot;</span>    <span class="ot">=</span> comp2,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="st">&quot;3: Heterogeneous quality&quot;</span>   <span class="ot">=</span> comp3,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="st">&quot;4: High common-mode error&quot;</span>  <span class="ot">=</span> comp4,</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>  <span class="st">&quot;5: Common-mode + hetero&quot;</span>    <span class="ot">=</span> comp5,</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a>  <span class="st">&quot;6: Near-perfect&quot;</span>            <span class="ot">=</span> comp6</span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>)</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>summary_df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">names</span>(scenarios), <span class="cf">function</span>(nm) {</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  comp <span class="ot">&lt;-</span> scenarios[[nm]]</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>  best_idx <span class="ot">&lt;-</span> <span class="fu">which.min</span>(comp<span class="sc">$</span>mse)</span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>    <span class="at">scenario =</span> nm,</span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>    <span class="at">winner =</span> comp<span class="sc">$</span>estimator[best_idx],</span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a>    <span class="at">winner_mse =</span> comp<span class="sc">$</span>mse[best_idx],</span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a>    <span class="at">winner_var =</span> comp<span class="sc">$</span>variance[best_idx],</span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>    <span class="at">dim_var =</span> comp<span class="sc">$</span>variance[comp<span class="sc">$</span>estimator <span class="sc">==</span> <span class="st">&quot;dim&quot;</span>],</span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a>    <span class="at">reduction_pct =</span> <span class="fu">round</span>(</span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a>      (<span class="dv">1</span> <span class="sc">-</span> comp<span class="sc">$</span>variance[best_idx] <span class="sc">/</span> comp<span class="sc">$</span>variance[comp<span class="sc">$</span>estimator <span class="sc">==</span> <span class="st">&quot;dim&quot;</span>]) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a>    ),</span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a>  )</span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a>}))</span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a></span>
+<span id="cb15-26"><a href="#cb15-26" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(summary_df,</span>
+<span id="cb15-27"><a href="#cb15-27" tabindex="-1"></a>             <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Scenario&quot;</span>, <span class="st">&quot;Best Estimator&quot;</span>, <span class="st">&quot;Best MSE&quot;</span>,</span>
+<span id="cb15-28"><a href="#cb15-28" tabindex="-1"></a>                           <span class="st">&quot;Best Var&quot;</span>, <span class="st">&quot;DiM Var&quot;</span>, <span class="st">&quot;Var Reduction (%)&quot;</span>),</span>
+<span id="cb15-29"><a href="#cb15-29" tabindex="-1"></a>             <span class="at">digits =</span> <span class="dv">5</span>,</span>
+<span id="cb15-30"><a href="#cb15-30" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Which estimator achieves the lowest Monte Carlo MSE under each DGP?&quot;</span>)</span></code></pre></div>
+<table>
+<caption>Which estimator achieves the lowest Monte Carlo MSE under each
+DGP?</caption>
+<colgroup>
+<col width="30%" />
+<col width="17%" />
+<col width="10%" />
+<col width="10%" />
+<col width="9%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Scenario</th>
+<th align="left">Best Estimator</th>
+<th align="right">Best MSE</th>
+<th align="right">Best Var</th>
+<th align="right">DiM Var</th>
+<th align="right">Var Reduction (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">1: Poor predictions</td>
+<td align="left">dim</td>
+<td align="right">0.01948</td>
+<td align="right">0.01949</td>
+<td align="right">0.01949</td>
+<td align="right">0.0</td>
+</tr>
+<tr class="even">
+<td align="left">2: Neg corr predictions</td>
+<td align="left">dt_dip</td>
+<td align="right">0.00729</td>
+<td align="right">0.00730</td>
+<td align="right">0.02218</td>
+<td align="right">67.1</td>
+</tr>
+<tr class="odd">
+<td align="left">3: Heterogeneous quality</td>
+<td align="left">dt_dip</td>
+<td align="right">0.01223</td>
+<td align="right">0.01224</td>
+<td align="right">0.01949</td>
+<td align="right">37.2</td>
+</tr>
+<tr class="even">
+<td align="left">4: High common-mode error</td>
+<td align="left">dip_pp</td>
+<td align="right">0.00867</td>
+<td align="right">0.00868</td>
+<td align="right">0.01949</td>
+<td align="right">55.5</td>
+</tr>
+<tr class="odd">
+<td align="left">5: Common-mode + hetero</td>
+<td align="left">dt_dip</td>
+<td align="right">0.01649</td>
+<td align="right">0.01650</td>
+<td align="right">0.01949</td>
+<td align="right">15.3</td>
+</tr>
+<tr class="even">
+<td align="left">6: Near-perfect</td>
+<td align="left">dip</td>
+<td align="right">0.00045</td>
+<td align="right">0.00045</td>
+<td align="right">0.04170</td>
+<td align="right">98.9</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
